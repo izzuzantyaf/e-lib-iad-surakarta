@@ -2,6 +2,7 @@
 
 import { createPluginRegistration } from '@embedpdf/core';
 import { EmbedPDF } from '@embedpdf/core/react';
+import { useDocumentState } from '@embedpdf/core/react';
 import { usePdfiumEngine } from '@embedpdf/engines/react';
 import {
   DocumentContent,
@@ -52,10 +53,8 @@ export function PdfViewer({ url }: PdfViewerProps) {
 
   if (engineLoading || !engine || plugins.length === 0) {
     return (
-      <div className="flex h-[60dvh] min-h-[720px] w-full items-center justify-center rounded-lg border bg-muted/50">
-        <div className="animate-pulse text-sm text-muted-foreground">
-          Memuat Dokumen...
-        </div>
+      <div className="h-[60dvh] min-h-[720px] w-full overflow-hidden rounded-lg border bg-muted/50">
+        <PdfPageSkeleton />
       </div>
     );
   }
@@ -124,8 +123,20 @@ function PdfViewerContent({ activeDocumentId }: { activeDocumentId: string }) {
 
         <div className="flex-1 overflow-hidden bg-muted/20">
           <DocumentContent documentId={activeDocumentId}>
-            {({ isLoaded }) =>
-              isLoaded && (
+            {({ isLoaded, isError }) => {
+              if (isError) {
+                return (
+                  <div className="flex h-full w-full items-center justify-center p-6 text-center text-sm text-muted-foreground">
+                    Gagal memuat dokumen. Silakan muat ulang halaman.
+                  </div>
+                );
+              }
+
+              if (!isLoaded) {
+                return <PdfPageSkeleton />;
+              }
+
+              return (
                 <Viewport
                   documentId={activeDocumentId}
                   style={{
@@ -145,8 +156,8 @@ function PdfViewerContent({ activeDocumentId }: { activeDocumentId: string }) {
                     )}
                   />
                 </Viewport>
-              )
-            }
+              );
+            }}
           </DocumentContent>
         </div>
       </div>
@@ -168,8 +179,42 @@ function PdfViewerContent({ activeDocumentId }: { activeDocumentId: string }) {
   );
 }
 
+// Page-shaped placeholders shown while the PDF engine or document is loading.
+function PdfPageSkeleton() {
+  return (
+    <div className="flex h-full w-full flex-col items-center gap-6 overflow-hidden p-6">
+      {Array.from({ length: 3 }).map((_, i) => (
+        <div
+          key={i}
+          className="w-full max-w-[640px] shrink-0 animate-pulse rounded-sm bg-foreground/12 ring-1 ring-foreground/5"
+          style={{ aspectRatio: "1 / 1.414" }}
+        />
+      ))}
+    </div>
+  );
+}
+
+function ThumbnailListSkeleton() {
+  return (
+    <div className="flex flex-col gap-3">
+      {Array.from({ length: 6 }).map((_, i) => (
+        <div
+          key={i}
+          className="mx-auto h-[210px] w-[150px] shrink-0 animate-pulse rounded-sm bg-foreground/12 shadow-sm"
+        />
+      ))}
+    </div>
+  );
+}
+
 function InternalThumbnailList({ documentId }: { documentId: string }) {
   const { provides: scroll } = useScroll(documentId);
+  const documentState = useDocumentState(documentId);
+
+  // Page metas do not exist until the document is parsed, so show placeholders.
+  if (!documentState?.document) {
+    return <ThumbnailListSkeleton />;
+  }
 
   return (
     <ThumbnailsPane documentId={documentId}>
