@@ -159,7 +159,7 @@ export function HomeCatalog() {
                 href={`/books/${book.id}`}
                 className="block transition-all duration-200 hover:scale-102"
               >
-                <Card className="flex h-full flex-col justify-between pt-0 cursor-pointer transition-shadow duration-200 hover:shadow-lg">
+                <Card className="flex h-full flex-col pt-0 cursor-pointer transition-shadow duration-200 hover:shadow-lg">
                   <div className="relative w-full aspect-3/4 overflow-hidden rounded-t-xl">
                     <Image
                       src={book.cover_url}
@@ -175,19 +175,6 @@ export function HomeCatalog() {
                       {book.title}
                     </CardTitle>
                   </CardHeader>
-                  <CardContent className="flex flex-1 flex-col justify-between gap-2 pb-4 text-xs">
-                    <div className="mt-2 flex items-center justify-between">
-                      <span className="text-[11px] text-muted-foreground">
-                        Diunggah:{" "}
-                        {new Date(book.created_at).toLocaleDateString("id-ID")}
-                      </span>
-                      <span
-                        className="text-[11px] font-medium text-primary hover:underline"
-                      >
-                        Lihat detail
-                      </span>
-                    </div>
-                  </CardContent>
                 </Card>
               </Link>
             ))

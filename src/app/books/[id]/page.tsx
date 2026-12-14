@@ -50,29 +50,17 @@ export default async function BookDetailPage({ params }: BookPageProps) {
 
   return (
     <section className="flex w-full flex-col gap-6">
-      <div className="flex items-center justify-between gap-2">
-        <div>
-          <p className="text-xs uppercase tracking-wide text-muted-foreground">
-            Detail Buku
-          </p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight md:text-3xl">
-            {book.title}
-          </h1>
-        </div>
+      <div className="flex flex-col items-start gap-2">
         <Link
           href="/"
           className="text-xs font-medium text-primary hover:underline md:text-sm"
         >
           &larr; Kembali ke beranda
         </Link>
+        <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">
+          {book.title}
+        </h1>
       </div>
-
-      <p className="text-xs text-muted-foreground">
-        Ditambahkan pada:{" "}
-        <span className="font-medium text-foreground">
-          {new Date(book.created_at).toLocaleDateString("id-ID")}
-        </span>
-      </p>
 
       <PdfViewer url={book.url} />
     </section>
