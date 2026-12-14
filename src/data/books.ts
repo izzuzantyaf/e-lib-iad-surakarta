@@ -77,6 +77,9 @@ export async function searchBooks(
     .from("books")
     .select(BOOK_COLUMNS)
     .order("created_at", { ascending: false })
+    // created_at has many ties; without a unique tiebreaker Postgres can order
+    // tied rows differently per query and pages overlap.
+    .order("id", { ascending: true })
     .range(from, to);
 
   if (query) {
