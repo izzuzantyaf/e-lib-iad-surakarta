@@ -1,4 +1,4 @@
-import { createClient } from "@/lib/supabase/client";
+import type { SupabaseClient } from "@supabase/supabase-js";
 
 export type Book = {
   id: string;
@@ -21,14 +21,25 @@ export type BookSearchResult = {
   totalPages: number;
 };
 
+export const PAGE_SIZE = 12;
+
 const BOOK_COLUMNS = "id,title,cover_url,url,created_at,updated_at";
 
 /**
- * Fetch a single book by ID from Supabase (client-side)
+ * Shared react-query keys so server prefetch and client hooks hit the same cache entry.
  */
-export async function getBookById(id: string): Promise<Book | null> {
-  const supabase = createClient();
-  const { data, error } = await supabase
+export const bookKeys = {
+  search: (filters: BookFilters) => ["books", "search", filters] as const,
+};
+
+/**
+ * Fetch a single book by ID. Works with either the browser or the server client.
+ */
+export async function getBookById(
+  db: SupabaseClient,
+  id: string
+): Promise<Book | null> {
+  const { data, error } = await db
     .from("books")
     .select(BOOK_COLUMNS)
     .eq("id", id)
@@ -43,25 +54,26 @@ export async function getBookById(id: string): Promise<Book | null> {
 }
 
 /**
- * Search books from Supabase with optional query filter and pagination (client-side)
+ * Search books with optional query filter and pagination.
  */
 export async function searchBooks(
+  db: SupabaseClient,
   filters: BookFilters
 ): Promise<BookSearchResult> {
-  const supabase = createClient();
   const query = filters.query?.toLowerCase().trim() ?? "";
   const page = filters.page ?? 1;
-  const limit = filters.limit ?? 12;
+  const limit = filters.limit ?? PAGE_SIZE;
   const from = (page - 1) * limit;
   const to = from + limit - 1;
 
   // Build the count query (for total)
-  let countQueryBuilder = supabase
-    .from("books")
-    .select("*", { count: "exact", head: true });
+  let countQueryBuilder = db.from("books").select("*", {
+    count: "exact",
+    head: true,
+  });
 
   // Build the data query
-  let dataQueryBuilder = supabase
+  let dataQueryBuilder = db
     .from("books")
     .select(BOOK_COLUMNS)
     .order("created_at", { ascending: false })
@@ -97,5 +109,3 @@ export async function searchBooks(
     totalPages,
   };
 }
-
-

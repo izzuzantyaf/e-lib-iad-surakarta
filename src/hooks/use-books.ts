@@ -1,28 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
-import {
-  getBookById,
-  searchBooks,
-  type BookFilters,
-} from "@/data/books";
+import { bookKeys, searchBooks, type BookFilters } from "@/data/books";
+import { createClient } from "@/lib/supabase/client";
 
 /**
- * Hook to fetch a single book by ID
- */
-export function useBook(id: string | undefined) {
-  return useQuery({
-    queryKey: ["books", id],
-    queryFn: () => getBookById(id!),
-    enabled: !!id,
-  });
-}
-
-/**
- * Hook to search books with filters
+ * Hook to search books with filters. Seeded by the server prefetch when the
+ * query key matches, so the first render reads from the react-query cache.
  */
 export function useSearchBooks(filters: BookFilters) {
   return useQuery({
-    queryKey: ["books", "search", filters],
-    queryFn: () => searchBooks(filters),
+    queryKey: bookKeys.search(filters),
+    queryFn: () => searchBooks(createClient(), filters),
   });
 }
-

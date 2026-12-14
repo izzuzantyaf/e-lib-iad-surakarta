@@ -1,32 +1,42 @@
-"use client";
-
-
-import { useParams } from "next/navigation";
+import type { Metadata } from "next";
 import Link from "next/link";
-import { Card, CardContent } from "@/components/ui/card"
-import { useBook } from "@/hooks/use-books";
+import { cache } from "react";
+import { Card, CardContent } from "@/components/ui/card";
 import { PdfViewer } from "@/components/pdf-viewer";
+import { getBookById } from "@/data/books";
+import { createPublicClient } from "@/lib/supabase/public";
 
-export default function BookDetailPage() {
-  const params = useParams();
-  const id = params.id as string;
+type BookPageProps = {
+  params: Promise<{ id: string }>;
+};
 
-  const {
-    data: book,
-    isLoading: isLoadingBook,
-    isError: isErrorBook,
-  } = useBook(id);
+// Deduped between generateMetadata and the page render.
+const getBook = cache((id: string) => getBookById(createPublicClient(), id));
 
-  if (isLoadingBook) {
-    return (
-      <section className="flex w-full flex-col gap-6">
-        <div className="h-40 animate-pulse rounded-lg bg-muted" />
-        <div className="h-64 animate-pulse rounded-lg bg-muted" />
-      </section>
-    );
-  }
+export async function generateMetadata({
+  params,
+}: BookPageProps): Promise<Metadata> {
+  const { id } = await params;
+  const book = await getBook(id);
 
-  if (isErrorBook || !book) {
+  if (!book) return {};
+
+  return {
+    title: `${book.title} | Perpustakaan Digital IAD Surakarta`,
+    description: `Baca ${book.title} di Perpustakaan Digital Ikatan Adhyaksa Dharmakarini Daerah Surakarta.`,
+    openGraph: {
+      title: book.title,
+      description: `Baca ${book.title} di Perpustakaan Digital IAD Surakarta.`,
+      images: [{ url: book.cover_url }],
+    },
+  };
+}
+
+export default async function BookDetailPage({ params }: BookPageProps) {
+  const { id } = await params;
+  const book = await getBook(id);
+
+  if (!book) {
     return (
       <section className="flex w-full flex-col gap-6">
         <Card className="border-dashed">
@@ -64,10 +74,7 @@ export default function BookDetailPage() {
         </span>
       </p>
 
-
       <PdfViewer url={book.url} />
     </section>
   );
 }
-
-
