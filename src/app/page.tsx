@@ -51,8 +51,7 @@ function HomeContent() {
     }
   };
 
-  const { books: paginatedBooks = [], total = 0, totalPages = 0 } = result || {};
-  const safePage = Math.min(page, totalPages > 0 ? totalPages : 1);
+  const { books: paginatedBooks = [], totalPages = 0 } = result || {};
 
   return (
     <section className="flex w-full flex-col gap-6">
@@ -152,7 +151,7 @@ function HomeContent() {
               </CardContent>
             </Card>
           ) : (
-            paginatedBooks.map((book) => (
+            paginatedBooks.map((book, index) => (
               <Link
                 key={book.id}
                 href={`/books/${book.id}`}
@@ -164,8 +163,9 @@ function HomeContent() {
                       src={book.cover_url}
                       alt={book.title}
                       fill
+                      priority={index < 4}
                       className="object-cover"
-                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                      sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 25vw"
                     />
                   </div>
                   <CardHeader className="pb-2">

@@ -21,23 +21,7 @@ export type BookSearchResult = {
   totalPages: number;
 };
 
-/**
- * Fetch all books from Supabase (client-side)
- */
-export async function getAllBooks(): Promise<Book[]> {
-  const supabase = createClient();
-  const { data, error } = await supabase
-    .from("books")
-    .select("*")
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    console.error("Error fetching books:", error);
-    return [];
-  }
-
-  return data || [];
-}
+const BOOK_COLUMNS = "id,title,cover_url,url,created_at,updated_at";
 
 /**
  * Fetch a single book by ID from Supabase (client-side)
@@ -46,7 +30,7 @@ export async function getBookById(id: string): Promise<Book | null> {
   const supabase = createClient();
   const { data, error } = await supabase
     .from("books")
-    .select("*")
+    .select(BOOK_COLUMNS)
     .eq("id", id)
     .single();
 
@@ -79,7 +63,7 @@ export async function searchBooks(
   // Build the data query
   let dataQueryBuilder = supabase
     .from("books")
-    .select("*")
+    .select(BOOK_COLUMNS)
     .order("created_at", { ascending: false })
     .range(from, to);
 
@@ -112,29 +96,6 @@ export async function searchBooks(
     total,
     totalPages,
   };
-}
-
-/**
- * Get related books (excluding the current book) (client-side)
- */
-export async function getRelatedBooks(
-  book: Book,
-  limit = 4
-): Promise<Book[]> {
-  const supabase = createClient();
-  const { data, error } = await supabase
-    .from("books")
-    .select("*")
-    .neq("id", book.id)
-    .order("created_at", { ascending: false })
-    .limit(limit);
-
-  if (error) {
-    console.error("Error fetching related books:", error);
-    return [];
-  }
-
-  return data || [];
 }
 
 

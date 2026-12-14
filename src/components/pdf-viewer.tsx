@@ -14,7 +14,7 @@ import { ZoomMode, ZoomPluginPackage } from '@embedpdf/plugin-zoom/react';
 import { InteractionManagerPluginPackage } from '@embedpdf/plugin-interaction-manager/react';
 import { ThumbnailPluginPackage, ThumbnailsPane, ThumbImg } from '@embedpdf/plugin-thumbnail/react';
 import { Viewport, ViewportPluginPackage } from '@embedpdf/plugin-viewport/react';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Toolbar } from './pdf-toolbar';
 import { cn } from '@/lib/utils';
 import { useScroll } from '@embedpdf/plugin-scroll/react';
@@ -31,24 +31,24 @@ interface PdfViewerProps {
 
 export function PdfViewer({ url }: PdfViewerProps) {
   const { engine, isLoading: engineLoading } = usePdfiumEngine();
-  const [plugins, setPlugins] = useState<any[]>([]);
 
-  useEffect(() => {
-    if (url && engine) {
-      setPlugins([
-        createPluginRegistration(DocumentManagerPluginPackage, {
-          initialDocuments: [{ url }],
-        }),
-        createPluginRegistration(ViewportPluginPackage),
-        createPluginRegistration(ScrollPluginPackage),
-        createPluginRegistration(RenderPluginPackage),
-        createPluginRegistration(ZoomPluginPackage, {
-          defaultZoomLevel: ZoomMode.FitWidth,
-        }),
-        createPluginRegistration(InteractionManagerPluginPackage),
-        createPluginRegistration(ThumbnailPluginPackage),
-      ]);
-    }
+  // Derived from props/engine, so build it during render instead of in an effect.
+  const plugins = useMemo(() => {
+    if (!url || !engine) return [];
+
+    return [
+      createPluginRegistration(DocumentManagerPluginPackage, {
+        initialDocuments: [{ url }],
+      }),
+      createPluginRegistration(ViewportPluginPackage),
+      createPluginRegistration(ScrollPluginPackage),
+      createPluginRegistration(RenderPluginPackage),
+      createPluginRegistration(ZoomPluginPackage, {
+        defaultZoomLevel: ZoomMode.FitWidth,
+      }),
+      createPluginRegistration(InteractionManagerPluginPackage),
+      createPluginRegistration(ThumbnailPluginPackage),
+    ];
   }, [url, engine]);
 
   if (engineLoading || !engine || plugins.length === 0) {

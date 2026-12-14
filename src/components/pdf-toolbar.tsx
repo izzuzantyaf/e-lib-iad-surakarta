@@ -1,7 +1,7 @@
-import { useZoom, ZoomMode } from "@embedpdf/plugin-zoom/react";
+import { useZoom } from "@embedpdf/plugin-zoom/react";
 // import { useInteractionManager, Tool } from "@embedpdf/plugin-interaction-manager/react";
 import { Button } from "@/components/ui/button";
-import { ZoomIn, ZoomOut, MousePointer2, Hand, PanelLeft } from "lucide-react";
+import { ZoomIn, ZoomOut, PanelLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface ToolbarProps {
