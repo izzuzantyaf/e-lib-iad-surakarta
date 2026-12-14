@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { cache } from "react";
 import { Card, CardContent } from "@/components/ui/card";
+import { BackLink } from "@/components/back-link";
 import { PdfViewer } from "@/components/pdf-viewer";
 import { getBookById } from "@/data/books";
 import { createPublicClient } from "@/lib/supabase/public";
@@ -51,12 +51,7 @@ export default async function BookDetailPage({ params }: BookPageProps) {
   return (
     <section className="flex w-full flex-col gap-6">
       <div className="flex flex-col items-start gap-2">
-        <Link
-          href="/"
-          className="text-xs font-medium text-primary hover:underline md:text-sm"
-        >
-          &larr; Kembali ke beranda
-        </Link>
+        <BackLink />
         <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">
           {book.title}
         </h1>

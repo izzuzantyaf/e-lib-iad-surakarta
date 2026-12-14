@@ -14,6 +14,7 @@ import {
   PaginationLink,
 } from "@/components/ui/pagination";
 import { useQueryState, parseAsInteger } from "nuqs";
+import { CATALOG_HREF_KEY } from "@/components/back-link";
 
 export function HomeCatalog() {
   const [query, setQuery] = useQueryState("q", { defaultValue: "" });
@@ -53,6 +54,12 @@ export function HomeCatalog() {
   };
 
   const { books: paginatedBooks = [], totalPages = 0 } = result || {};
+
+  // Remember the current catalog URL so the detail page can link back to it.
+  const catalogParams = new URLSearchParams();
+  if (query) catalogParams.set("q", query);
+  if (page > 1) catalogParams.set("page", String(page));
+  const catalogHref = catalogParams.size ? `/?${catalogParams}` : "/";
 
 
   return (
@@ -157,6 +164,9 @@ export function HomeCatalog() {
               <Link
                 key={book.id}
                 href={`/books/${book.id}`}
+                onClick={() =>
+                  sessionStorage.setItem(CATALOG_HREF_KEY, catalogHref)
+                }
                 className="block transition-all duration-200 hover:scale-102"
               >
                 <Card className="flex h-full flex-col pt-0 cursor-pointer transition-shadow duration-200 hover:shadow-lg">
